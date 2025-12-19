@@ -1,0 +1,37 @@
+{
+  "name": "l314-s1ahmadou-diaw",
+  "version": "1.0.0",
+  "description": "API CRUD pour la gestion d'utilisateurs",
+  "keywords": [
+    "nodejs",
+    "javascript",
+    "expressjs",
+    "sequelize",
+    "api"
+  ],
+  "license": "ISC",
+  "author": "Ahmadou diaw",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "test": "jest",
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.16.0",
+    "sequelize": "^6.37.7",
+    "sequelize-cli": "^6.6.3"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0",
+    "jest-config": "^30.2.0",
+    "jest-json-schema": "^6.1.0",
+    "jest-junit-reporter": "^1.1.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.1.4"
+  }
+}
