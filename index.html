@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des Utilisateurs</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    input, button { margin: 5px; padding: 5px; }
+    table { border-collapse: collapse; width: 90%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+    tr:nth-child(even) { background-color: #f9f9f9; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Gestion des Utilisateurs</h1>
+
+  <div>
+    <input type="text" id="firstname" placeholder="Prénom">
+    <input type="text" id="lastname" placeholder="Nom">
+    <button onclick="addUser()">Ajouter</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Prénom</th>
+        <th>Nom</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="usersTable"></tbody>
+  </table>
+
+  <script>
+    const API_URL = 'http://localhost:3000/users';
+
+    // Affiche tous les utilisateurs
+    async function fetchUsers() {
+      try {
+        const res = await fetch(API_URL);
+        const users = await res.json();
+        const tbody = document.getElementById('usersTable');
+        tbody.innerHTML = '';
+        users.forEach(user => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${user.id}</td>
+              <td><input value="${user.firstname}" id="first-${user.id}"></td>
+              <td><input value="${user.lastname}" id="last-${user.id}"></td>
+              <td>
+                <button onclick="updateUser(${user.id})">Modifier</button>
+                <button onclick="deleteUser(${user.id})">Supprimer</button>
+              </td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        console.error(err);
+        alert("Erreur lors du chargement des utilisateurs");
+      }
+    }
+
+    // Ajouter un utilisateur
+    async function addUser() {
+      const firstname = document.getElementById('firstname').value.trim();
+      const lastname = document.getElementById('lastname').value.trim();
+      if (!firstname || !lastname) return alert("Prénom et nom requis");
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstname, lastname })
+        });
+        if (!response.ok) {
+          const errorData = await response.json();
+          return alert(`Erreur: ${errorData.error}`);
+        }
+        document.getElementById('firstname').value = '';
+        document.getElementById('lastname').value = '';
+        fetchUsers();
+      } catch (err) {
+        console.error(err);
+        alert("Erreur lors de l'ajout de l'utilisateur");
+      }
+    }
+
+    // Modifier un utilisateur
+    async function updateUser(id) {
+      const firstname = document.getElementById(`first-${id}`).value.trim();
+      const lastname = document.getElementById(`last-${id}`).value.trim();
+      if (!firstname || !lastname) return alert("Prénom et nom requis");
+
+      try {
+        const response = await fetch(`${API_URL}/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstname, lastname })
+        });
+        if (!response.ok) {
+          const errorData = await response.json();
+          return alert(`Erreur: ${errorData.error}`);
+        }
+        fetchUsers();
+      } catch (err) {
+        console.error(err);
+        alert("Erreur lors de la modification");
+      }
+    }
+
+    // Supprimer un utilisateur
+    async function deleteUser(id) {
+      if (!confirm("Voulez-vous vraiment supprimer cet utilisateur ?")) return;
+      try {
+        const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        if (!response.ok) {
+          const errorData = await response.json();
+          return alert(`Erreur: ${errorData.error}`);
+        }
+        fetchUsers();
+      } catch (err) {
+        console.error(err);
+        alert("Erreur lors de la suppression");
+      }
+    }
+
+    // Charger les utilisateurs au démarrage
+    fetchUsers();
+  </script>
+</body>
+</html>
